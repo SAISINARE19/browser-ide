@@ -1,0 +1,51 @@
+{
+  "summary": "Iteration 3: community features (Explore, Badges, XP shop, public profiles/privacy, People search, notifications, follows, kudos, daily quiz, Hall of Fame). Backend: test_community_api.py extended (13 tests: settings, badges, follows+Social Butterfly, kudos toggle, relations/privacy incl. new 'limited' cross-class name card, shop, daily quiz once/day, explore, HoF, unauth, people search @username/name, follow/follow-back notifications, unread/read, kudos+badge notifications) -> 13/13 pass; test_learntrace_api.py regression 14/14 pass. Frontend (Playwright, F=TEST class student, H=TEST outsider, E=TEST private student, Tara teacher): navbar links + bell with unread count, notifications popover with Follow back, Explore at 1920/1280/390 (YouTube thumbnails load 480px, chip on thumbnail, search 'array' -> 1 card, nonsense -> explore-no-results, subject chips, daily quiz submit -> '2/3 +15 XP', all sections render), People (tabs, 'Other class' tag, @sanskar-moharkar-rgku search, follow/unfollow/Follow back label), /u/ own profile edit dialog (bio + Public + hide certificates persist after reload), limited profile note, private profile-unavailable, teacher private insights, shop buy (135 -> 75, Unlocked and equipped), badges grid + detail dialog, Hall of Fame (student+teacher), /student + topic page + teacher dashboard regression all pass. 2 real bugs found: Follow back on a private follower fails with 404, and the profile/avatar menu sits off-screen at 390px.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/community/follow/{uid}", "issue": "A private user can follow anyone, and the followee gets a 'started following you' notification with a Follow back button. Following back returns 404 'We couldn't find that learner.' because relation() returns None for private targets. To reproduce: E (private) follows F, then F clicks Follow back -> error toast. Fix: either allow following back when the target already follows you, or send canFollowBack=false in /notifications and /people so the UI hides the button (People shows E as 'followsYou' too)."},
+      {"endpoint": "POST/DELETE /api/community/follow/{uid}", "issue": "Unfollowing and re-following creates a new notification every time (insert_new succeeds again after delete). Notifications can be spammed; consider dedup: one follow notification per pair within N hours, or upsert by id follow_{a}_{b}."},
+      {"endpoint": "GET /api/community/notifications", "issue": "Notifications whose actor was deleted come back with actor=null and render as '<no name> started following you' (Sam has some left over from earlier test runs). Filter out follow/kudos items that have no actor, or delete notifications when an account is deleted."},
+      {"endpoint": "GET /api/community/people", "issue": "The followers/following 'related' pool and the notifications do not apply is_test_account(). If a +clerk_test account follows a real user, the real user sees the test account in People (Followers tab) and in notifications. Apply the same filter there."},
+      {"endpoint": "GET /api/community/people (teacher)", "issue": "Teachers can open private students' profiles (relation 'teacher') but cannot find them in People, because visible_users drops private users for every viewer. Consider adding the teacher's own private students."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Navbar (mobile 390px)", "issue": "header-profile-button renders at x=403-457, outside the 390px viewport (4 icon links + bell + avatar don't fit, and overflow is clipped). Students can't reach the profile menu or sign out on mobile. Reduce the gap (gap-6 -> gap-2), shrink the icon buttons, or move the nav into a menu at <sm.", "selector": "[data-testid='header-profile-button']", "priority": "HIGH"},
+      {"component": "EditProfileDialog", "issue": "Inputs can be edited before GET /community/me finishes. When it arrives, the useEffect overwrites what the user already typed, picked or ticked (reproduced: typed bio and picked Public, both reset). Disable the fields or show a skeleton until me.data has loaded, or only initialise once.", "selector": "[data-testid='edit-profile-dialog']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Notification Follow back for a private follower", "issue": "Shows a 'Follow back' button that always fails with toast 'We couldn't find that learner.' (backend 404).", "affected_selectors": ["[data-testid^='notification-follow-back-']", "[data-testid^='person-follow-']"]}
+    ],
+    "design_issues": [
+      {"screen": "Explore 'For you' column (1920 & 1280)", "issues": ["Continue/Recommended sections show a single ~280-345px card in a ~580-710px column, so half the column is empty. The left column is also much shorter than the right (season + daily quiz), which leaves a large blank area. Use a 2-column grid in For you, or stretch the card."]},
+      {"screen": "Explore cards", "issues": ["'Continue where you left off' card shows the chip 'New to you' and the label 'Resume' together on an enrolled topic, which contradict each other."]},
+      {"screen": "Explore mobile 390", "issues": ["The 'Recommended next' heading and 'Your prerequisites are ready' wrap awkwardly side by side."]},
+      {"screen": "Hall of Fame / Student home", "issues": ["Pluralisation: '1 days' should be '1 day'."]},
+      {"screen": "XP shop balance card", "issues": ["The subtitle shows the Clerk first name ('TEST_7a132a5c') instead of the app profile name ('TEST_F Learner'), so it doesn't match the rest of the app."]},
+      {"screen": "Navbar", "issues": ["The header avatar is a plain initials circle, so buying or equipping a Byte outfit doesn't show in the header. The shop, profile and HoF avatars do update."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_community_api.py", "/app/backend/tests/test_learntrace_api.py", "/app/backend/tests/ui_iter4.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix the mobile navbar: the profile button is off-screen at 390px (HIGH).",
+    "Handle Follow back for private followers: allow following back, or hide the button via a canFollowBack flag in /notifications and /people.",
+    "EditProfileDialog: block editing until settings have loaded so user input isn't overwritten.",
+    "Dedupe follow notifications on unfollow/refollow; drop notifications whose actor is null.",
+    "Apply the is_test_account filter to the followers/following pool in /people and to notifications.",
+    "Optional design polish: 'For you' column density, 'New to you' chip on Resume cards, '1 days' plural, shop name source."
+  ],
+  "critical_code_review_comments": [
+    "community.py is 685 lines; consider splitting it into profiles/people/shop/daily/explore modules.",
+    "follow(): a private viewer passes relation(viewer, target) and can follow; only the target's visibility is checked. That's inconsistent with private users being hidden.",
+    "people(): ensure_username() runs one DB write per user without a username inside the loop on every search call. Fine at this scale, but it's N+1.",
+    "kudos(): reading previous and then updating is not atomic, so concurrent double-clicks can double-increment kudosReceived (minor)."
+  ],
+  "updated_files": ["/app/backend/tests/test_community_api.py (test_11 updated to the new 'limited' spec, added test_12 people+notifications and test_13 test-account flag, teardown now also deletes notifications)", "/app/backend/tests/ui_iter4.py (new UI helper)"],
+  "success_rate": {"backend": "100% (27/27 pytest; 5 minor logic issues)", "frontend": "~88% (1 HIGH mobile nav bug, 1 integration bug, 1 dialog race)"},
+  "seed_data_creation": "Created TEST_ users E (private), F (class) and H (outsider) via ui_setup.py/ui_iter4.py, plus pytest TEST_ users. All were deleted (users, Clerk accounts, follows, notifications, activity, dailyAnswers). No real users were followed or given kudos. Pre-existing orphan notifications on Sam's account come from earlier runs and were left in place.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python -m pytest tests/test_community_api.py tests/test_learntrace_api.py. UI: python tests/ui_setup.py setup && python tests/ui_iter4.py setup (E private and H outsider follow F), then python tests/ui_iter4.py ticket f > /tmp/tf.txt and open /sign-in?__clerk_ticket=<ticket>. Clean up with python tests/ui_iter4.py cleanup. Too many page loads in a short time trigger preview 429s on Vite modules ('Part of the app failed to load'); wait about 45s between heavy runs. Real users enrolled in Tara's class: sai-sinare-gx1o, sarvesh-thorve-x4wx."
+}

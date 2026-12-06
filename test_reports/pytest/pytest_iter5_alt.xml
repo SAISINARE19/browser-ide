@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="9" time="7.055" timestamp="2026-12-06T18:53:19.298304+00:00" hostname="agent-env-659ff739-9905-4cd6-b3ac-4d9edd009c39"><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_01_request_routes_to_topic_teacher" time="2.340" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_02_teacher_notification" time="0.101" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_03_repeat_request_idempotent" time="0.168" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_04_alt_start_blocked_before_approval" time="0.093" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_05_decline_then_rerequest" time="0.463" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_06_approve_and_start_alternative" time="0.267" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_07_other_teacher_cannot_decide" time="0.191" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_08_teacher_change_reroutes_request" time="2.714" /><testcase classname="tests.test_alt_request_flow.TestAltRequest" name="test_09_customer_case_untouched" time="0.559"><failure message="AssertionError: assert {'_id': 'user...Z5MNy6N', ...} == {'_id': 'user...Z5MNy6N', ...}&#10;  &#10;  Omitting 13 identical items, use -vv to show&#10;  Differing items:&#10;  {'altTestStatus': 'approved'} != {'altTestStatus': 'requested'}&#10;  Left contains 1 more item:&#10;  {'altDecidedAt': datetime.datetime(2026, 12, 6, 18, 53, 20, 205000)}&#10;  ...&#10;  &#10;  ...Full output truncated, use '-vv' to show">tests/test_alt_request_flow.py:170: in test_09_customer_case_untouched
+    assert after == before
+E   AssertionError: assert {'_id': 'user...Z5MNy6N', ...} == {'_id': 'user...Z5MNy6N', ...}
+E     
+E     Omitting 13 identical items, use -vv to show
+E     Differing items:
+E     {'altTestStatus': 'approved'} != {'altTestStatus': 'requested'}
+E     Left contains 1 more item:
+E     {'altDecidedAt': datetime.datetime(2026, 12, 6, 18, 53, 20, 205000)}
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase></testsuite></testsuites>

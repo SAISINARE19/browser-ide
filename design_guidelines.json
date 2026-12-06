@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "project_name": "LearnTrace AI - Theme & Feature Update Blueprint",
+  "archetype": "Organic & Warm Academic Clarity (Warm Amber Porcelain + Editorial Precision)",
+  "summary": "Implementation blueprint for LearnTrace AI update: restyling to warm porcelain amber aesthetic, animated paper plane login hero, header profile button with disabled test-mode tooltip, student profile & rewards dashboard (XP, levels, badges, streaks, class leaderboard), back navigation, in-app video speed (0.5x-2x) and media-position progress with skip-to-test button, 3-strike proctoring with termination state and teacher review, live real-time review queue with onSnapshot listeners and instant student feedback.",
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#FBFBF9",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "link": "#B45309",
+          "error": "#DC2626",
+          "success": "#059669",
+          "warning": "#D97706"
+        }
+      },
+      {
+        "name": "panel",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "link": "#B45309",
+          "error": "#B91C1C",
+          "success": "#047857",
+          "warning": "#B45309"
+        }
+      },
+      {
+        "name": "surface_muted",
+        "kind": "solid",
+        "bg": "#F3F4F0",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "link": "#92400E",
+          "error": "#991B1B",
+          "success": "#065F46"
+        }
+      },
+      {
+        "name": "amber_accent_pill",
+        "kind": "solid",
+        "bg": "#FEF3C7",
+        "on_bg": "#78350F",
+        "on_bg_muted": "#92400E",
+        "roles": {
+          "link": "#78350F"
+        }
+      },
+      {
+        "name": "badge_success",
+        "kind": "solid",
+        "bg": "#ECFDF5",
+        "on_bg": "#065F46",
+        "on_bg_muted": "#047857"
+      },
+      {
+        "name": "badge_warning",
+        "kind": "solid",
+        "bg": "#FFFBEB",
+        "on_bg": "#92400E",
+        "on_bg_muted": "#B45309"
+      },
+      {
+        "name": "badge_danger",
+        "kind": "solid",
+        "bg": "#FEF2F2",
+        "on_bg": "#991B1B",
+        "on_bg_muted": "#B91C1C"
+      },
+      {
+        "name": "navbar_glass",
+        "kind": "glass",
+        "contrast_against": "#FBFBF9",
+        "guarantee": "backdrop-blur-xl bg-white/85 border-b border-amber-900/10",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "link": "#B45309"
+        }
+      },
+      {
+        "name": "login_plane_hero",
+        "kind": "gradient",
+        "contrast_against": "#FEF3C7",
+        "guarantee": "radial-gradient(circle at 70% 30%, rgba(245, 158, 11, 0.18), transparent 50%), radial-gradient(circle at 20% 80%, rgba(254, 243, 199, 0.8), #FBFBF9)",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569"
+      },
+      {
+        "name": "test_active_bar",
+        "kind": "solid",
+        "bg": "#0F172A",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "error": "#F87171",
+          "warning": "#FBBF24",
+          "success": "#34D399"
+        }
+      },
+      {
+        "name": "inverse",
+        "kind": "solid",
+        "bg": "#0F172A",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#CBD5E1"
+      }
+    ],
+    "brand": {
+      "primary": "#F59E0B",
+      "primary_hover": "#D97706",
+      "primary_deep": "#B45309",
+      "on_primary": "#0F172A",
+      "accent": "#FEF3C7",
+      "on_accent": "#78350F"
+    },
+    "signals": {
+      "green": "#10B981",
+      "yellow": "#F59E0B",
+      "red": "#EF4444",
+      "green_bg": "#ECFDF5",
+      "yellow_bg": "#FFFBEB",
+      "red_bg": "#FEF2F2"
+    }
+  },
+  "typography": {
+    "font_heading": "'Sora Variable', -apple-system, sans-serif",
+    "font_sans": "'DM Sans Variable', -apple-system, sans-serif",
+    "font_mono": "'JetBrains Mono Variable', ui-monospace, monospace",
+    "scale_px": {
+      "display": 56,
+      "h1": 44,
+      "h2": 32,
+      "h3": 22,
+      "h4": 18,
+      "body": 16,
+      "caption": 14
+    },
+    "weights": {
+      "heading": "font-bold tracking-tight",
+      "subheading": "font-semibold tracking-tight",
+      "body": "font-normal leading-relaxed",
+      "mono_label": "font-mono font-medium tracking-wide uppercase text-xs"
+    }
+  },
+  "entry_surfaces": {
+    "/": "editorial hero with warm amber grain glow, live stats ribbon, interactive knowledge graph teaser, student/teacher role switcher",
+    "/login": "split branded login — left panel animated looping paper plane with trail & drifting clouds/dots, right panel Google login & credential card with logo",
+    "/signup": "split branded signup — left panel paper plane illustration & key student outcomes, right panel role choice & registration form",
+    "/student": "student command center — top streak & XP pill, active topic hero with video & test jump, knowledge map canvas, class leaderboard drawer",
+    "/student/profile": "student portfolio card — avatar, Google metadata, XP progress bar to next tier, streak flame counter, 6 badge slots with unlock status, topic history",
+    "/student/topics/:topicId": "learning cockpit — breadcrumb back button, in-app video player (0.5x-2x), media-position progress bar, skip-to-test button, test readiness checklist",
+    "/student/topics/:topicId/test": "proctored assessment environment — disabled profile button with tooltip, live webcam feed with 3-violation strike counter, fullscreen locker, anti-paste conclusion area",
+    "/teacher": "real-time command center — live indicator on review tab, instant badge count, real-time taking-test student roster with force-end controls, review queue with approve/retry dialog"
+  },
+  "visual_enhancers": {
+    "paper_plane_animation": {
+      "description": "Framer Motion or pure CSS SVG path animation where a sleek origami paper plane follows a smooth cubic bezier infinity/figure-8 loop, emitting a soft amber dashed trail and floating circular cloud dots.",
+      "reduced_motion": "Displays static angled plane icon with stationary amber gradient badge when prefers-reduced-motion is active."
+    },
+    "confetti_and_toasts": {
+      "description": "Trigger canvas-confetti burst (amber, emerald, coral particles) upon XP gain, badge unlock, or teacher approval, paired with rich sonner toast notifications.",
+      "library": "canvas-confetti (lightweight) or SVG particle burst"
+    },
+    "glass_elements": "Delicate 1px amber border (border-amber-900/10), backdrop-blur-xl, subtle ambient drop shadows (shadow-[0_8px_30px_rgb(15,23,42,0.06)])."
+  },
+  "component_map": {
+    "Navbar": "/app/frontend/src/components/layout/Navbar.tsx",
+    "AppShell": "/app/frontend/src/components/layout/AppShell.tsx",
+    "Logo": "/app/frontend/src/components/layout/Logo.tsx",
+    "ProfilePage": "/app/frontend/src/pages/StudentProfile.tsx",
+    "VideoPlayer": "/app/frontend/src/components/learning/VideoPlayer.tsx",
+    "TestSession": "/app/frontend/src/pages/TestSession.tsx",
+    "TeacherDashboard": "/app/frontend/src/pages/TeacherDashboard.tsx",
+    "ReviewQueue": "/app/frontend/src/components/teacher/ReviewQueue.tsx",
+    "Leaderboard": "/app/frontend/src/components/rewards/Leaderboard.tsx",
+    "BadgeGrid": "/app/frontend/src/components/rewards/BadgeGrid.tsx"
+  },
+  "image_urls": {
+    "logo_url": "https://customer-assets-0z36b82j.emergentagent.net/private/job_understand-trace--66wt9xjk/artifacts/3ad7e04b80921487_image.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9jdXN0b21lci1hc3NldHMtMHozNmI4MmouZW1lcmdlbnRhZ2VudC5uZXQvcHJpdmF0ZS9qb2JfdW5kZXJzdGFuZC10cmFjZS0tNjZ3dDl4amsvYXJ0aWZhY3RzLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTY1ODM2MDB9fX1dfQ__&Signature=nqxz9G9lNG7QHwyXzInWrPuZVaZkcnJjWob1Hfu-n4dhFlTJZAnettlxBBxPLHFTyF7ffo94mY-VXTr79N8CgmpzLzw6pEA39y~zHysUMPzR3C0-1~2HBFmUxqNj09HLcSekVQDARrdQVpFSOeNNrXGw3LQWPq89LIXLSj~fcuJq8M9UrUOuMTAcrXqaXc1wOxvbzZLtxLhUIN18~VPYJMeSnhdkwtpqzP0exdsXFmbNxkoOBzCSpVyyPn56C4ZnN-wYSCJXxpgiN~VZ09Ovp951DQVMcg9IeEz2YpIAlweumlFKtL6eZIcfhyrjbYTrGBP~pajuVyEYMk7dgfWJDA__&Key-Pair-Id=K3N38PXDA713IS",
+    "theme_reference": "https://customer-assets-0z36b82j.emergentagent.net/private/job_understand-trace--66wt9xjk/artifacts/4ee5c1fe56a61643_image.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9jdXN0b21lci1hc3NldHMtMHozNmI4MmouZW1lcmdlbnRhZ2VudC5uZXQvcHJpdmF0ZS9qb2JfdW5kZXJzdGFuZC10cmFjZS0tNjZ3dDl4amsvYXJ0aWZhY3RzLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTY1ODM2MDB9fX1dfQ__&Signature=nqxz9G9lNG7QHwyXzInWrPuZVaZkcnJjWob1Hfu-n4dhFlTJZAnettlxBBxPLHFTyF7ffo94mY-VXTr79N8CgmpzLzw6pEA39y~zHysUMPzR3C0-1~2HBFmUxqNj09HLcSekVQDARrdQVpFSOeNNrXGw3LQWPq89LIXLSj~fcuJq8M9UrUOuMTAcrXqaXc1wOxvbzZLtxLhUIN18~VPYJMeSnhdkwtpqzP0exdsXFmbNxkoOBzCSpVyyPn56C4ZnN-wYSCJXxpgiN~VZ09Ovp951DQVMcg9IeEz2YpIAlweumlFKtL6eZIcfhyrjbYTrGBP~pajuVyEYMk7dgfWJDA__&Key-Pair-Id=K3N38PXDA713IS"
+  },
+  "instructions_to_main_agent": [
+    "Step 1 (Theme & Assets): Ensure the Logo image is rendered in Navbar, Login, Signup and dynamic favicon in index.html. Restyle buttons, cards, tabs, and badges to match warm amber porcelain aesthetic (#FBFBF9 canvas, #F59E0B primary, #FEF3C7 accent, #0F172A slate ink).",
+    "Step 2 (Paper Plane Hero): Implement the paper plane motion component in Login.tsx & Signup.tsx with SVG path trail and floating dots. Include prefers-reduced-motion media query fallback with a static plane.",
+    "Step 3 (Header & Profile Navigation): In Navbar.tsx, remove Logout button completely. Render clickable Profile pill (avatar + name + XP badge). When route is `/student/topics/:topicId/test`, disable Profile button with Tooltip: 'Finish or submit the test first'. Add `/student/profile` route showing user photo, email, role, joined date, enrolled/completed topics, XP level progress bar, streak, badges array, and Logout button at top right.",
+    "Step 4 (Back Navigation): Add BackButton in TopicPage, AttemptResult, Profile, and other inner pages leading smoothly back to Home or parent view.",
+    "Step 5 (Video Player & Position Tracking): In VideoPlayer.tsx, add playback speed selector (0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x). Track media time position instead of wall clock. Add 'I already know this topic, take the test now' button which sets videoSkipped = true and unlocks immediate test launch without 80% requirement. Ensure teacher creates topic with videoUrl (students cannot change videoUrl).",
+    "Step 6 (Test Screen & 3-Strike Integrity): Remove confidence buttons from MCQ. Calculate 'illusion of competence' alert only when MCQ score is high (e.g. >=80%) but conclusion is rated weak/generic. Enforce 3 violation strikes (fullscreen exit, focus loss, >1 face, no face for 10s, camera off, paste attempt). Strike 1 & 2 show warnings; Strike 3 TERMINATES test, saves attempt as 'terminated' with violation logs. Teacher gets live option to 'Allow retake' or 'Keep terminated', plus 'End test' button for active tests. Camera video is never saved; only event logs.",
+    "Step 7 (Teacher Review & Workflow): Topic progression: watch (or skip) -> test + conclusion -> submit -> AI signal (green/yellow/red) -> status becomes 'submitted' -> teacher reviews and chooses Approve or Request Retry (with optional comment and 3-retry cap) -> only Approve sets 'completed' and unlocks next topic. Knowledge map updates immediately on AI signal.",
+    "Step 8 (Teacher Live Updates): In TeacherDashboard.tsx, attach Firestore onSnapshot listeners for submissions, live taking-test students, violation alerts, and class counts. Display 'Live' pulse indicator and badge counter on Review tab. Trigger sonner toast on new submission arrival.",
+    "Step 9 (Gamification & Rewards): Award XP (+10 video watched, +20 test submitted, +20 Green signal, +50 teacher approved completion, +30 3-day streak; 0 XP if terminated). Calculate level tiers (Beginner, Explorer, Achiever, Master). Render badges ('First Topic', 'Fast Learner', 'Perfect Score', '7-Day Streak', 'No Warnings', 'Comeback') and top 10 class leaderboard in student view. Trigger confetti animation on reward gain.",
+    "Step 10 (Security & Rules): Backend validates all XP, badge awards, attempt status, and review decision mutations. Students cannot directly patch status, signal, or review fields."
+  ],
+  "accessibility_and_testing": {
+    "data_testid_manifest": [
+      "header-profile-button",
+      "header-profile-disabled-tooltip",
+      "profile-logout-button",
+      "profile-xp-counter",
+      "profile-level-badge",
+      "profile-streak-counter",
+      "profile-badge-grid",
+      "nav-back-button",
+      "video-speed-selector",
+      "video-skip-to-test-button",
+      "test-violation-warning-toast",
+      "test-terminated-screen",
+      "teacher-live-badge",
+      "teacher-review-queue",
+      "teacher-approve-button",
+      "teacher-request-retry-button",
+      "teacher-end-test-button",
+      "class-leaderboard-card",
+      "confetti-reward-container"
+    ],
+    "contrast_verification": "All text-to-surface pairings reach WCAG AA 4.5:1 minimum contrast. Dark text (#0F172A) on warm porcelain (#FBFBF9) has 16.8:1 contrast; amber badges (#FEF3C7 with #78350F text) have 8.4:1 contrast."
+  },
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. In frontend design, this creates what users call the 'AI slop' aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition (e.g. `transition: all`). This breaks transforms. Always add transitions for specific interactive elements like button, input excluding transforms.",
+    "You MUST NOT center align the app container, i.e. no app-wide `text-align: center` rule in the CSS entry.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons. Use lucide-react icons instead.",
+    "Every interaction needs micro-animations - hover states, transitions, and entrance animations. Static = dead.",
+    "Use generous spacing (2-3x more spacing). Containers with borders must have internal padding.",
+    "All interactive elements MUST have data-testid attributes matching the manifest."
+  ]
+}

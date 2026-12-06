@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="10" time="11.600" timestamp="2026-12-06T17:57:07.442391+00:00" hostname="agent-env-659ff739-9905-4cd6-b3ac-4d9edd009c39"><testcase classname="tests.test_community_api.TestCommunity" name="test_01_me_settings_and_patch" time="6.105" /><testcase classname="tests.test_community_api.TestCommunity" name="test_02_badges_catalog" time="0.094" /><testcase classname="tests.test_community_api.TestCommunity" name="test_03_follow_and_social_butterfly" time="0.639"><failure message="AssertionError: assert 'Social Butterfly' in []">tests/test_community_api.py:94: in test_03_follow_and_social_butterfly
+    assert "Social Butterfly" in me["badges"]
+E   AssertionError: assert 'Social Butterfly' in []</failure></testcase><testcase classname="tests.test_community_api.TestCommunity" name="test_04_kudos_toggle" time="0.000"><failure message="KeyError: 'act'">tests/test_community_api.py:109: in test_04_kudos_toggle
+    aid = S["act"]
+          ^^^^^^^^
+E   KeyError: 'act'</failure></testcase><testcase classname="tests.test_community_api.TestCommunity" name="test_05_profile_relations_privacy" time="1.109" /><testcase classname="tests.test_community_api.TestCommunity" name="test_06_shop" time="0.904" /><testcase classname="tests.test_community_api.TestCommunity" name="test_07_daily" time="0.559" /><testcase classname="tests.test_community_api.TestCommunity" name="test_08_explore" time="0.197"><failure message="KeyError: 'act'">tests/test_community_api.py:206: in test_08_explore
+    assert any(a["id"] == S["act"] and a["myKudos"] == "heart" for a in e["recentAchievements"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_community_api.py:206: in &lt;genexpr&gt;
+    assert any(a["id"] == S["act"] and a["myKudos"] == "heart" for a in e["recentAchievements"])
+                          ^^^^^^^^
+E   KeyError: 'act'</failure></testcase><testcase classname="tests.test_community_api.TestCommunity" name="test_09_hall_of_fame" time="0.326" /><testcase classname="tests.test_community_api.TestCommunity" name="test_10_unauth" time="0.955" /></testsuite></testsuites>

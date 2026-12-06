@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 4 retest of the issues from iteration 3. All 9 requested fixes pass. Backend: new tests/test_iter5_fixes.py passes 7/7. It covers: following back a private follower; a private user who doesn't follow you still can't be followed (404); 3x unfollow/re-follow leaves exactly 1 notification doc with id follow_<a>_<b>, refreshed to unread, and a repeat follow does not re-notify; notifications from deleted actors and from test-account actors are hidden from a simulated real viewer, and the unread count matches the listed unread items; the People pool and search hide test accounts from a real viewer; the teacher sees their own private student in People and can open the profile, while an outsider gets 403. test_community_api.py passes 13/13 after 2 assertions were updated for the new intended behaviour. test_learntrace_api.py passes 14/14 (34/34 in total). Frontend (Playwright): Follow back on private E from the notifications popover works (toast 'You follow TEST_E Learner now', the button changes to 'Following'). People Followers tab shows private E and outsider H; Follow back -> Following -> Follow back toggles. Navbar at 390px: logo, 4 nav icons, bell and profile button (334-378px) all fit with no horizontal overflow, the bell panel fits the screen and the profile link works. The header avatar is the Byte buddy and shows the graduation cap after buy+equip. Shop: 120 -> 60 XP, Equipped; subtitle 'XP to spend · TEST_F Learner'. EditProfileDialog with /community/me delayed 4s: fieldset and Save are disabled, typing is blocked; after load, the edited bio and Public choice survive a refetch, and the save persists after reload. Explore at 1920/1280: For-you grids span the full 1216px with 4 columns; 800px -> 2 columns; 390px -> 1 column with the hint hidden; no overflow. Season card + Learning paths are on the left, Daily discovery on the right. The enrolled not-started Arrays card shows 'In progress'. Hall of Fame and the rewards panel show '1 day'. Teacher People shows private E; teacher opens E -> 'Teacher view (private)'. Only small issues found (below).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/community/people", "issue": "A private follower in the viewer's own class gets classmate=true AND limited=true, because limited = id not in visible_users. The UI then shows both 'Classmate' and 'Other class' tags on the same card (seen on TEST_E as F). Set limited only when the user is not a class member, or hide the tag for private followers."},
+      {"endpoint": "GET /api/community/hall-of-fame, /explore (teacher)", "issue": "Side effect of own_students in visible_users: teachers now see their private students on Hall of Fame boards and in feeds (this broke an old test assertion). It is probably fine since teachers can see private students anyway; just confirm it is intended."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Navbar at 320px", "issue": "header-profile-button right edge is at 352px on a 320px viewport (clipped). 360px and 390px are fine. Only very small phones (iPhone SE 1st gen) are affected.", "selector": "[data-testid='header-profile-button']", "priority": "LOW"},
+      {"component": "PublicProfile private state", "issue": "Copy says 'Only their class or teacher can see it.' but the viewer (F) IS in E's class, and private means only the teacher can see it. Suggest 'Only their teacher can see it.'", "selector": "/u/<private user>", "priority": "LOW"},
+      {"component": "PublicProfile header", "issue": "Pluralisation: '1 followers' on the profile stats line.", "selector": "/u/<username>", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "People (teacher)", "issues": ["The teacher's own students carry a 'Classmate' tag. 'Your student' would read better."]},
+      {"screen": "Explore For-you rows", "issues": ["With 1 card per row on desktop, 3/4 of the row is empty. This is acceptable, but consider showing more recommendations or a 'browse' CTA tile."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter5_fixes.py", "/app/backend/tests/test_community_api.py", "/app/backend/tests/test_learntrace_api.py", "/app/test_reports/pytest/pytest_iter5.xml"],
+  "action_items": [
+    "People: don't mark private classmate followers as limited (avoid showing 'Classmate' + 'Other class' together)",
+    "Fix private profile copy ('Only their teacher can see it.') and '1 followers' pluralisation",
+    "Optional: tighten navbar for widths under 340px"
+  ],
+  "critical_code_review_comments": [
+    "notifications(): filtering happens after limit(40), so if many items are filtered the list can be shorter than expected. The unread count is consistent with the listed items, as requested.",
+    "follow(): the 'follows_me' bypass lets you follow a private user back, but their profile link (/u/...) in the notification and People then lands on 'This profile is private'. Consider giving a private follower a limited name card, or disabling the link.",
+    "EditProfileDialog initialises from cached ['community','me'] (Navbar shares the key, staleTime 60s), so the dialog may open with stale data and ignore a fresher refetch. Low risk, since saves invalidate the key."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter5_fixes.py (new)", "/app/backend/tests/test_community_api.py (test_09: teacher may see own private student; test_12: drop b->e follow before checking private search exclusion)"],
+  "success_rate": {"backend": "100% (34/34)", "frontend": "100% of requested fixes; 3 low-priority new findings"},
+  "seed_data_creation": "Created TEST_ users E/F/H (ui_setup.py + ui_iter4.py) and pytest TEST_ users e/f/r/x (r's stored Mongo email was changed to a non-test address to simulate a real viewer). All were deleted with their follows, notifications, activity, enrollments and Clerk accounts. No follows were created on real users (verified). TEST_F streak was set to 1 for the pluralisation check (the user is now deleted).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python -m pytest tests/test_iter5_fixes.py tests/test_community_api.py tests/test_learntrace_api.py. UI helpers: python tests/ui_setup.py setup && python tests/ui_iter4.py setup, then python tests/ui_iter4.py ticket <f|teacher|student> and open /sign-in?__clerk_ticket=<ticket>; clean up with python tests/ui_iter4.py cleanup. Preview throttles Vite modules (429 -> 'Part of the app failed to load') after a few page loads; wait 45-60s between runs and prefer navbar clicks over page.goto."
+}

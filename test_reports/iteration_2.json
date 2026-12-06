@@ -1,0 +1,36 @@
+{
+  "summary": "New UI round plus a light regression. Backend: 13/13 regression pytest pass against the public URL, including XP after submit and approve. Code review: rewards.award now uses Increment ($inc) and clerk_identity maps requests errors to 503. /sign-in (desktop 1920): the brand-logo has no border, shadow or background, and the image loads. login-buddies has all 3 characters. The illustration is on the left and the Clerk card on the right. Mouse tracking: [data-pupils=*] and [data-head=*] transforms change between the top-left and bottom-right of the screen. Password step reached (student+clerk_test, no bot block): focusing the password field moves the hands to translate(31 -106) etc. (covering eyes). After 'Show password' (type=text) the hands go back to translate(0 0) and the pupils turn toward the input (translate(5 0)). After blur, tracking resumes. /sign-up: same layout, and the hands also cover the eyes on its password field. Mobile 375px: illustration stacked above the card on /sign-in and /sign-up, scrollWidth=375 (no horizontal scroll). Navbar for student and teacher shows only the logo link and the profile button, vertically centred (both cy=36), with no Dashboard or My learning pills. /student: learning-backdrop is fixed, z-0, pointer-events none, and main is z-10. The paper plane moved ([258,145] -> [620,66] in 2.5s). elementFromPoint on the Enroll button hits the button. Enroll navigates to the topic page, and Open topic works. leaderboard-empty shows 'Enroll in a topic to join your class leaderboard.' for a new student. Mobile /student has no horizontal scroll. Reduced motion: animateMotion is removed and CSS animations are set to 1e-05s. Regression: a new Clerk user goes to complete-profile -> picks Student -> /student. The topic page has take-test and skip buttons, and the integrity consent screen renders. Teacher dashboard: copy says 'update automatically' and all 6 tabs render. No page errors and no 4xx/5xx except the expected 404 /api/me before the profile exists.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "lib/rewards.award", "issue": "XP is now atomic, but streak and badges are still computed from an earlier read (streak=old+1 is written with $set), and level is written in a second update. Two awards at the same moment on a new day can compute the streak twice the same way. This is harmless (same value), but the level update is not atomic with xp."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/student hero", "issues": ["The paper plane and its dashed trail pass right over the 'STUDENT · MY LEARNING' overline and the greeting heading, which have no card background. The plane is behind the text in z-order, but the orange plane next to the heading is a little distracting. Consider starting the path lower or to the right, or adding a soft fade behind the hero."]},
+      {"screen": "/student mobile 375px", "issues": ["The 'IN PROGRESS' stat label wraps onto two lines, so the 3 stat cards have different heights."]},
+      {"screen": "Global", "issues": ["frontend/.env still contains VITE_FIREBASE_* keys (leftover, not used)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_learntrace_api.py", "/app/backend/tests/clerk_helpers.py", "/app/backend/tests/make_tickets.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: move the paper-plane path so it doesn't cross the hero heading on /student",
+    "Optional: remove the VITE_FIREBASE_* keys from frontend/.env",
+    "Optional: make the 'In progress' stat label not wrap on mobile"
+  ],
+  "critical_code_review_comments": [
+    "LoginBuddies calls document.querySelector('input[name=password]') and getBoundingClientRect on every animation frame, and the loop keeps running when the tab is idle. This is cheap but could be throttled. Not a bug.",
+    "passwordMode treats focus anywhere inside the password input's parent (e.g. the show/hide toggle) as engaged. This is intended and works.",
+    "PaperPlane uses fixed ids (lt-trail-mask). This is fine while only one backdrop is mounted at a time."
+  ],
+  "updated_files": ["/app/backend/tests/make_tickets.py (new helper that prints Clerk sign-in tickets for UI tests)"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "100% of requested flows"},
+  "test_credentials": "Used /app/memory/test_credentials.md (seed student and teacher, by sign-in ticket and by the email/password step on /sign-in, without submitting the password).",
+  "seed_data_creation": "One TEST_ Clerk user (user_3N6lD8cYHYnJ82Ech8xQQTzfoUS) was created for the complete-profile and empty-leaderboard checks. It enrolled in ds-arrays and opened the consent screen without starting a test. Afterwards I deleted its users, enrollments and knowledgeMap docs by uid, and deleted the Clerk user. Seed data was not modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use python tests/make_tickets.py (from /app/backend) to get sign-in tickets, then open /sign-in?__clerk_ticket=<t>. Use wait_until=domcontentloaded (networkidle never settles). The Clerk password step was reachable in headless with no bot check. Not tested: an actual password submit, Google OAuth, the in-test camera/fullscreen flow."
+}

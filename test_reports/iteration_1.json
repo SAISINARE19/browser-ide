@@ -1,0 +1,40 @@
+{
+  "summary": "Tested the Firebase -> Clerk + MongoDB migration end to end. Backend: 13/13 pytest pass against the public URL. Covered: public health/clerk config, 401 when signed out or token is bad, 404 profile_missing, creating a profile with role validation and the role lock, the first teacher taking over unowned topics (TEST topic), student/teacher 403 role guards, enroll (locked topic 403), skip video, test start, 3 counted flags terminating the attempt, a repeated open flag not counted, ending a flag, the status poll, teacher review queue, retry (and 409 on a second review), live-tests, teacher ending a test remotely (and 409 when repeated), submit graded by Gemini (basicChecking=false, real aiFeedback, signal yellow 76), idempotent resubmit, XP +20 on submit, teacher approve giving +50 XP and the First Topic badge, enrollment completed, teacher student report, heatmap, students and requests. Frontend (Playwright, Clerk sign-in tickets): landing, /sign-in and /sign-up show Clerk with Google + email, a new user is sent to /complete-profile (role-required validation works) and lands on /student after picking Student, enroll from home, topic page (Take test and I-already-know skip buttons), the integrity consent screen renders, teacher dashboard and all 6 tabs render with no 4xx/5xx, a teacher visiting /student is redirected to /teacher, and polling hits overview/reviews/live-tests about every 10-15s. No page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "lib/rewards.award", "issue": "XP update is read-modify-write (get user, then set xp=old+delta), not $inc. Two awards at the same moment (e.g. submit + green) can lose XP. Use Increment/$inc."},
+      {"endpoint": "POST /api/me/profile", "issue": "clerk_identity() raises an unhandled requests error if the Clerk Backend API fails or times out -> bare 500. Wrap it and return 502/503 with a message."},
+      {"endpoint": "requirements.txt", "issue": "google-cloud-firestore==2.34.2 is still listed even though Firestore is no longer used."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Teacher dashboard header", "issues": ["Copy says 'AI signals update instantly' but updates now come from 10-15s polling. Consider 'update automatically'."]},
+      {"screen": "Student home - Class leaderboard", "issues": ["A new student sees an empty card with no empty-state message."]},
+      {"screen": "Global", "issues": ["Each navigation fires /api/clerk/config about 3 times and /api/me 2-3 times. Not breaking, but redundant requests."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_learntrace_api.py", "/app/backend/tests/clerk_helpers.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Use an atomic $inc for XP in lib/rewards.award",
+    "Handle Clerk Backend API failures in /me/profile and /me/identity (no bare 500)",
+    "Remove leftover Firebase config: VITE_FIREBASE_* keys in frontend/.env and google-cloud-firestore in requirements.txt",
+    "Optional: update the 'update instantly' copy and add an empty state to the leaderboard"
+  ],
+  "critical_code_review_comments": [
+    "rewards.award: non-atomic XP/streak update (race condition).",
+    "me.create_profile: a Clerk API failure is not handled.",
+    "Profile cache (60s, in-process) is only cleared in award(). Any future profile edits must also clear it, or /me will show stale data. Note that the cache is per worker process.",
+    "_claim_unowned_topics moves every teacherId=='' record to the first teacher who signs up. Intended, but if a real teacher signs up first they take the seed topics."
+  ],
+  "updated_files": ["/app/backend/tests/test_learntrace_api.py", "/app/backend/tests/clerk_helpers.py"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "100% of flows tested"},
+  "test_credentials": "/app/memory/test_credentials.md has only the template header and no credentials. The Clerk test users teacher+clerk_test@example.com / student+clerk_test@example.com were found through the Clerk API. The main agent should write them into the file.",
+  "seed_data_creation": "None kept. Tests create fresh TEST_ Clerk users (+clerk_test emails) and one TEST topic, then delete their Mongo docs, the Clerk users and the AI-generated questions their attempts created. Before the teardown fix I removed the 7 ds-arrays generated questions from my own run by id. Users (4), topics (6) and ds-arrays questions (8) are unchanged.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && set -a && . ./.env && set +a && python -m pytest tests/test_learntrace_api.py. clerk_helpers.py creates/deletes Clerk users, sessions, JWTs and sign-in tickets (load_dotenv). Student routes live under /api/student/... and test routes under /api/tests/... For UI, open /sign-in?__clerk_ticket=<sign_in_ticket(uid)>. The flow test uses ds-arrays with a fresh TEST student and the seed teacher Tara (teacher+clerk_test). Real user accounts exist (mescampusfind@gmail.com teacher, sanskar...@student.mes.ac.in student); do not touch them. Not tested: the in-test fullscreen/camera UI, Google OAuth, the teacher Add/Edit topic form, and the alt (no-camera) request/approve flow."
+}

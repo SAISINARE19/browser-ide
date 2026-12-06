@@ -1,82 +1,64 @@
-import asyncio
-from contextlib import asynccontextmanager, suppress
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-import os
 import logging
+import os
 from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
-import uuid
-from datetime import datetime
 
+from dotenv import load_dotenv
+from fastapi import APIRouter, FastAPI
+from starlette.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(ROOT_DIR / ".env")
 
-# MongoDB connection
-from lib.db import client, db, ensure_indexes
+from clerk_auth import clerk_router  # noqa: E402
+from lib.db import client, ensure_indexes  # noqa: E402
+from routers import community, me, student, teacher, tests  # noqa: E402
+from seed import seed_topics  # noqa: E402
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
 
-# Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
-    yield
-    app.state.index_task.cancel()  # stop a build still running before its client closes
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
-    client.close()
-
-
-# Create the main app without a prefix
-app = FastAPI(lifespan=lifespan)
-
-# Create a router with the /api prefix
+app = FastAPI(title="LearnTrace AI API")
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "LearnTrace AI API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.model_dump())
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+api_router.include_router(me.router)
+api_router.include_router(student.router)
+api_router.include_router(tests.router)
+api_router.include_router(teacher.router)
+api_router.include_router(community.router)
 
-# Include the router in the main app
-app.include_router(api_router)
+
+@app.on_event("startup")
+async def startup():
+    await ensure_indexes()
+    created = await seed_topics()
+    if created:
+        logger.info("Seeded %s starter topics", created)
+    from lib.activity import ensure_username
+    from lib.db import db
+
+    async for doc in db.users.find({"username": {"$exists": False}}):
+        await ensure_username({**doc, "id": str(doc["_id"])})
+
+
+@app.on_event("shutdown")
+async def shutdown():
+    client.close()
+
 
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "*").split(",") if o.strip()],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+app.include_router(clerk_router)  # /api/clerk/config and /api/__clerk/*
+# Include the router in the main app — keep this the last statement.
+app.include_router(api_router)
